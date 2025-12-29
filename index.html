@@ -3,18 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Separador de Times</title>
+    <title>Sorteador PRO</title>
     <style>
         :root { --primary: #28a745; --bg: #121212; --card: #1e1e1e; --text: #ffffff; }
         body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); padding: 15px; margin: 0; display: flex; justify-content: center; }
         .container { width: 100%; max-width: 500px; }
-        .card { background: var(--card); padding: 20px; border-radius: 12px; margin-bottom: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
-        h2 { text-align: center; color: var(--primary); margin-top: 0; }
+        .card { background: var(--card); padding: 20px; border-radius: 12px; margin-bottom: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); border: 1px solid #333; }
+        h2 { text-align: center; color: var(--primary); margin-top: 0; text-transform: uppercase; letter-spacing: 2px; }
         label { display: block; margin: 10px 0 5px; font-size: 14px; color: #aaa; }
-        select, input, button { width: 100%; padding: 12px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #333; font-size: 16px; box-sizing: border-box; background: #2d2d2d; color: white; }
-        button { background: var(--primary); border: none; font-weight: bold; cursor: pointer; }
+        select, input, button { width: 100%; padding: 12px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #444; font-size: 16px; box-sizing: border-box; background: #2d2d2d; color: white; }
+        button { background: var(--primary); border: none; font-weight: bold; cursor: pointer; color: white; }
         .secondary-btn { background: #007bff; }
         .draw-btn { background: #ffc107; color: #000; margin-top: 10px; }
+        .wpp-btn { background: #25d366; color: white; margin-top: 15px; }
         .player-list-item { background: #252525; padding: 10px; margin: 5px 0; border-radius: 5px; display: flex; justify-content: space-between; align-items: center; border-left: 4px solid var(--primary); }
         .remove-btn { background: #dc3545; width: auto; padding: 5px 10px; margin: 0; font-size: 12px; }
         .time-box { background: #2d2d2d; padding: 15px; border-radius: 8px; border-top: 5px solid var(--primary); margin-bottom: 15px; }
@@ -24,41 +25,43 @@
 <body>
 
 <div class="container">
-    <h2>⚽ Separador de Times</h2>
+    <div class="card">
+        <h2>⚽ SORTEADOR PEDRO</h2>
+        
+        <div id="step1">
+            <label>Modalidade</label>
+            <select id="modalidade">
+                <option value="5">Futsal (5 vs 5)</option>
+                <option value="7">Society (7 vs 7)</option>
+                <option value="11">Campo (11 vs 11)</option>
+            </select>
+            <label>Quantos times?</label>
+            <input type="number" id="numTimes" value="2" min="2">
+            <button onclick="proximo()">CONFIGURAR JOGADORES</button>
+        </div>
 
-    <div id="step1" class="card">
-        <label>Modalidade</label>
-        <select id="modalidade">
-            <option value="5">Futsal (5 vs 5)</option>
-            <option value="7">Society (7 vs 7)</option>
-            <option value="11">Campo (11 vs 11)</option>
-        </select>
-        <label>Quantos times?</label>
-        <input type="number" id="numTimes" value="2" min="2">
-        <button onclick="proximo()">Configurar Jogadores</button>
+        <div id="step2" style="display:none;">
+            <input type="text" id="nome" placeholder="Nome do jogador">
+            <select id="nota" style="color: #ffd700;">
+                <option value="5">⭐⭐⭐⭐⭐ (Craque)</option>
+                <option value="4">⭐⭐⭐⭐ (Bom)</option>
+                <option value="3">⭐⭐⭐ (Médio)</option>
+                <option value="2">⭐⭐ (Ruim)</option>
+                <option value="1">⭐ (Perna de pau)</option>
+            </select>
+            <button class="secondary-btn" onclick="add()">ADICIONAR JOGADOR</button>
+            <div id="listaContainer" style="max-height: 300px; overflow-y: auto; margin: 15px 0;"></div>
+            <button class="draw-btn" onclick="sortear()">SORTEAR AGORA 🎲</button>
+        </div>
+
+        <div id="resultado" style="display:none;"></div>
     </div>
-
-    <div id="step2" class="card" style="display:none;">
-        <input type="text" id="nome" placeholder="Nome do jogador">
-        <select id="nota" style="color: #ffd700;">
-            <option value="5">⭐⭐⭐⭐⭐ (Craque)</option>
-            <option value="4">⭐⭐⭐⭐ (Bom)</option>
-            <option value="3">⭐⭐⭐ (Médio)</option>
-            <option value="2">⭐⭐ (Ruim)</option>
-            <option value="1">⭐ (Perna de pau)</option>
-        </select>
-        <button class="secondary-btn" onclick="add()">Adicionar Jogador</button>
-        <hr style="border: 0.5px solid #333; margin: 15px 0;">
-        <div id="listaContainer"></div>
-        <button class="draw-btn" onclick="sortear()">SORTEAR TIMES</button>
-    </div>
-
-    <div id="resultado" style="display:none;"></div>
 </div>
 
 <script>
     let jogadores = [];
     let config = {};
+    let timesGerados = [];
 
     function proximo() {
         config.times = parseInt(document.getElementById('numTimes').value);
@@ -67,11 +70,11 @@
     }
 
     function add() {
-        const nome = document.getElementById('nome').value;
+        const input = document.getElementById('nome');
         const nota = parseInt(document.getElementById('nota').value);
-        if(!nome) return alert("Digite um nome!");
-        jogadores.push({nome, nota});
-        document.getElementById('nome').value = "";
+        if(!input.value) return;
+        jogadores.push({nome: input.value, nota: nota});
+        input.value = "";
         renderLista();
     }
 
@@ -82,35 +85,49 @@
                 <span>${'⭐'.repeat(j.nota)} ${j.nome}</span>
                 <button class="remove-btn" onclick="jogadores.splice(${i},1);renderLista()">X</button>
             </div>
-        `).join('');
+        `).reverse().join('');
     }
 
     function sortear() {
         if(jogadores.length < config.times) return alert("Adicione mais jogadores!");
         let ordenados = [...jogadores].sort((a,b) => b.nota - a.nota);
-        let times = Array.from({ length: config.times }, () => []);
+        timesGerados = Array.from({ length: config.times }, () => []);
         
-        let indo = true;
-        let t = 0;
+        let t = 0, indo = true;
         ordenados.forEach(j => {
-            times[t].push(j);
+            timesGerados[t].push(j);
             if(indo) { if(t < config.times - 1) t++; else indo = false; }
             else { if(t > 0) t--; else indo = true; }
         });
-
-        exibir(times);
+        exibir();
     }
 
-    function exibir(times) {
+    function exibir() {
         const res = document.getElementById('resultado');
         document.getElementById('step2').style.display = 'none';
         res.style.display = 'block';
-        res.innerHTML = times.map((time, i) => `
+        
+        // Aqui no visual do app as estrelas somem também para ficar limpo
+        let html = timesGerados.map((time, i) => `
             <div class="time-box">
-                <strong>TIME ${i+1}</strong>
-                ${time.map(j => `<div class="player-item"><span>${j.nome}</span><span>${'⭐'.repeat(j.nota)}</span></div>`).join('')}
+                <strong style="color:#ffc107">TIME ${i+1}</strong>
+                ${time.map(j => `<div class="player-item"><span>${j.nome}</span></div>`).join('')}
             </div>
-        `).join('') + `<button onclick="location.reload()">Novo Sorteio</button>`;
+        `).join('');
+
+        html += `<button class="wpp-btn" onclick="compartilharWpp()">ENVIAR NO WHATSAPP 📱</button>`;
+        html += `<button onclick="location.reload()" style="background:#444; margin-top:10px">REINICIAR</button>`;
+        res.innerHTML = html;
+    }
+
+    function compartilharWpp() {
+        let texto = "*⚽ ESCALAÇÃO DA PELADA*\n\n";
+        timesGerados.forEach((time, i) => {
+            texto += `*TIME ${i+1}*\n`;
+            time.forEach(j => texto += `- ${j.nome}\n`); // Sem estrelas aqui
+            texto += "\n";
+        });
+        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(texto)}`);
     }
 </script>
 </body>
